@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cargar productos | PRICES</title>
+</head>
+<body>
+  <h1>Cargar productos de PRICES</h1>
+  <p>Inicia sesión con tu cuenta administradora para registrar los productos.</p>
+
+  <form id="loginForm">
+    <input id="email" type="email" placeholder="Correo electrónico" required>
+    <input id="password" type="password" placeholder="Contraseña" required>
+    <button type="submit">Iniciar sesión y cargar productos</button>
+  </form>
+
+  <p id="status">Esperando...</p>
+
+  <script type="module" src="js/cargar-productos.js"></script>
+</body>
+</html>
