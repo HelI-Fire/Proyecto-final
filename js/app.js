@@ -3,6 +3,7 @@ import {
   collection,
   getDocs
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { setComparisonData } from "./compare.js";
 
 const productDesigns = {
   1: { emoji: "🎧", bg: "#e8edff" },
@@ -19,7 +20,6 @@ const productDesigns = {
   12: { emoji: "🎮", bg: "#f0eaff" }
 };
 
-/* Textos que cambian según el método de ordenamiento elegido */
 const algorithms = {
   bubble: {
     name: "Bubble Sort",
@@ -132,6 +132,7 @@ async function loadProducts() {
     products.sort((a, b) => a.id - b.id);
 
     originalProducts = products.map(product => ({ ...product }));
+    setComparisonData(originalProducts);
 
     renderProducts();
     updateMetrics();
@@ -260,7 +261,6 @@ function setStatus(status, description) {
   $("stepDescription").textContent = description;
 }
 
-/* Actualiza botón, título, métricas y explicación según el método elegido */
 function applyAlgorithmUI() {
   const algo = algorithms[selectedAlgorithm];
 
@@ -294,10 +294,6 @@ async function waitIfPaused() {
     await sleep(100);
   }
 }
-
-/* ------------------------------------------------------------------ */
-/* BUBBLE SORT                                                         */
-/* ------------------------------------------------------------------ */
 
 async function bubbleSort(direction) {
   const shouldSwap = (a, b) =>
@@ -383,7 +379,6 @@ async function bubbleSort(direction) {
   }
 }
 
-/* Metodo Insertion Sort */
 async function insertionSort(direction) {
   const shouldShift = (a, b) =>
     direction === "asc"
@@ -476,12 +471,7 @@ async function insertionSort(direction) {
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* MERGE SORT                                                          */
-/* ------------------------------------------------------------------ */
-
 async function mergeSort(direction) {
-  // Con precios iguales se toma el de la izquierda (así el método es estable)
   const goesFirst = (a, b) =>
     direction === "asc"
       ? a.price <= b.price
@@ -501,7 +491,6 @@ async function mergeSort(direction) {
     await mergeRange(start, mid, end);
   }
 
-  // Fusiona los grupos products[start..mid-1] y products[mid..end-1]
   async function mergeRange(start, mid, end) {
     currentPass++;
 
@@ -565,13 +554,11 @@ async function mergeSort(direction) {
       await sleep(Math.max(140, delayTime() / 2));
     }
 
-    // Lo que sobre de un grupo ya está ordenado, se agrega tal cual
     while (i < leftGroup.length) merged.push(leftGroup[i++]);
     while (k < rightGroup.length) merged.push(rightGroup[k++]);
 
     if (stopRequested) return;
 
-    // Se escribe el grupo fusionado de regreso en la lista
     for (let t = 0; t < merged.length; t++) {
       products[start + t] = merged[t];
     }
@@ -607,10 +594,6 @@ async function mergeSort(direction) {
 
   await sortRange(0, products.length);
 }
-
-/* ------------------------------------------------------------------ */
-/* CONTROL GENERAL DEL ORDENAMIENTO                                    */
-/* ------------------------------------------------------------------ */
 
 async function startSort() {
   if (isSorting || products.length === 0) return;
@@ -724,7 +707,6 @@ $("algorithmSelect").addEventListener("change", event => {
 
   selectedAlgorithm = event.target.value;
 
-  // Se restaura la lista original para que el nuevo método ordene desde cero
   resetAll();
 });
 

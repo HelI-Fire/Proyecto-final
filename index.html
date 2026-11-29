@@ -154,7 +154,6 @@
         <div>
           <p class="eyebrow">NUESTRO CATÁLOGO</p>
           <h2>Productos destacados</h2>
-          <!-- CAMBIO 1: se agregó id="catalogHint" -->
           <p class="muted" id="catalogHint">Selecciona “Ordenar con Bubble Sort” para ver las comparaciones e intercambios.</p>
         </div>
         <span class="product-count" id="productCount">12 productos</span>
@@ -167,7 +166,6 @@
           <option value="desc">Precio: mayor a menor</option>
         </select>
 
-        <!-- CAMBIO 2: NUEVO desplegable para elegir el método -->
         <label class="sort-label" for="algorithmSelect">Método:</label>
         <select id="algorithmSelect">
           <option value="bubble">Bubble Sort</option>
@@ -183,7 +181,6 @@
         <div class="algorithm-title">
           <div>
             <span class="live-dot"></span>
-            <!-- CAMBIO 3: se agregó id="algorithmTitle" -->
             <strong id="algorithmTitle">Visualización de Bubble Sort</strong>
           </div>
           <span id="algorithmStatus" class="status">Listo para comenzar</span>
@@ -193,9 +190,7 @@
 
         <div class="metrics">
           <div><span class="metric-label">Comparaciones</span><strong id="comparisons">0</strong></div>
-          <!-- CAMBIO 4: se agregó id="swapsLabel" -->
           <div><span class="metric-label" id="swapsLabel">Intercambios</span><strong id="swaps">0</strong></div>
-          <!-- CAMBIO 5: se agregó id="passLabel" -->
           <div><span class="metric-label" id="passLabel">Pasada</span><strong id="passNumber">0</strong></div>
         </div>
 
@@ -217,12 +212,40 @@
       <p id="emptyMessage" class="empty-message" hidden>No se encontraron productos.</p>
     </section>
 
+    <section class="compare-section" id="comparacion">
+      <div class="compare-header">
+        <div>
+          <p class="eyebrow">COMPARACIÓN</p>
+          <h2>Comparación de métodos</h2>
+        </div>
+        <button id="compareToggle" class="secondary-button" type="button" aria-expanded="false" aria-controls="compareBody">📊 Ver comparación</button>
+      </div>
+
+      <div id="compareBody" class="compare-body" hidden>
+        <div class="compare-controls">
+          <div class="compare-pills" role="group" aria-label="Métrica">
+            <button type="button" class="active" data-metric="comparisons">Comparaciones</button>
+            <button type="button" data-metric="moves">Movimientos</button>
+          </div>
+          <select id="compareScenario" aria-label="Datos a comparar">
+            <option value="current">Catálogo actual</option>
+            <option value="sorted">Ya ordenado (mejor caso)</option>
+            <option value="reversed">Orden inverso (peor caso)</option>
+          </select>
+          <span id="compareCount" class="compare-count"></span>
+        </div>
+
+        <div id="compareBars" class="compare-bars" aria-live="polite"></div>
+
+        <p id="compareInsight" class="compare-insight"></p>
+        <p class="compare-note">Movimientos = intercambios (Bubble), desplazamientos (Insertion) y escrituras (Merge). Se calculan con la misma lógica de la animación.</p>
+      </div>
+    </section>
+
     <section class="explanation">
       <div class="explanation-icon">💡</div>
       <div>
-        <!-- CAMBIO 6: se agregó id="explanationTitle" -->
         <h2 id="explanationTitle">¿Cómo funciona Bubble Sort?</h2>
-        <!-- CAMBIO 7: se agregó id="explanationText" -->
         <p id="explanationText">Bubble Sort recorre una lista y compara elementos que están uno junto al otro. Si dos elementos están en el orden incorrecto, intercambia sus posiciones. Repite el proceso hasta que toda la lista queda ordenada.</p>
       </div>
     </section>
