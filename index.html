@@ -154,7 +154,8 @@
         <div>
           <p class="eyebrow">NUESTRO CATÁLOGO</p>
           <h2>Productos destacados</h2>
-          <p class="muted">Selecciona “Ordenar con Bubble Sort” para ver las comparaciones e intercambios.</p>
+          <!-- CAMBIO 1: se agregó id="catalogHint" -->
+          <p class="muted" id="catalogHint">Selecciona “Ordenar con Bubble Sort” para ver las comparaciones e intercambios.</p>
         </div>
         <span class="product-count" id="productCount">12 productos</span>
       </div>
@@ -165,6 +166,14 @@
           <option value="asc">Precio: menor a mayor</option>
           <option value="desc">Precio: mayor a menor</option>
         </select>
+
+        <!-- CAMBIO 2: NUEVO desplegable para elegir el método -->
+        <label class="sort-label" for="algorithmSelect">Método:</label>
+        <select id="algorithmSelect">
+          <option value="bubble">Bubble Sort</option>
+          <option value="merge">Merge Sort</option>
+        </select>
+
         <button id="sortButton" class="primary-button" type="button">▶ Ordenar con Bubble Sort</button>
         <button id="resetButton" class="secondary-button" type="button">Restablecer</button>
       </div>
@@ -173,7 +182,8 @@
         <div class="algorithm-title">
           <div>
             <span class="live-dot"></span>
-            <strong>Visualización de Bubble Sort</strong>
+            <!-- CAMBIO 3: se agregó id="algorithmTitle" -->
+            <strong id="algorithmTitle">Visualización de Bubble Sort</strong>
           </div>
           <span id="algorithmStatus" class="status">Listo para comenzar</span>
         </div>
@@ -182,8 +192,10 @@
 
         <div class="metrics">
           <div><span class="metric-label">Comparaciones</span><strong id="comparisons">0</strong></div>
-          <div><span class="metric-label">Intercambios</span><strong id="swaps">0</strong></div>
-          <div><span class="metric-label">Pasada</span><strong id="passNumber">0</strong></div>
+          <!-- CAMBIO 4: se agregó id="swapsLabel" -->
+          <div><span class="metric-label" id="swapsLabel">Intercambios</span><strong id="swaps">0</strong></div>
+          <!-- CAMBIO 5: se agregó id="passLabel" -->
+          <div><span class="metric-label" id="passLabel">Pasada</span><strong id="passNumber">0</strong></div>
         </div>
 
         <div class="animation-controls">
@@ -207,8 +219,10 @@
     <section class="explanation">
       <div class="explanation-icon">💡</div>
       <div>
-        <h2>¿Cómo funciona Bubble Sort?</h2>
-        <p>Bubble Sort recorre una lista y compara elementos que están uno junto al otro. Si dos elementos están en el orden incorrecto, intercambia sus posiciones. Repite el proceso hasta que toda la lista queda ordenada.</p>
+        <!-- CAMBIO 6: se agregó id="explanationTitle" -->
+        <h2 id="explanationTitle">¿Cómo funciona Bubble Sort?</h2>
+        <!-- CAMBIO 7: se agregó id="explanationText" -->
+        <p id="explanationText">Bubble Sort recorre una lista y compara elementos que están uno junto al otro. Si dos elementos están en el orden incorrecto, intercambia sus posiciones. Repite el proceso hasta que toda la lista queda ordenada.</p>
       </div>
     </section>
   </main>

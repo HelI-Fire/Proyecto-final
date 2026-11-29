@@ -20,6 +20,30 @@ const productDesigns = {
   12: { emoji: "🎮", bg: "#f0eaff" }
 };
 
+/* Textos que cambian según el método de ordenamiento elegido */
+const algorithms = {
+  bubble: {
+    name: "Bubble Sort",
+    swapsLabel: "Intercambios",
+    passLabel: "Pasada",
+    hint: "para ver las comparaciones e intercambios.",
+    ready: "Presiona “Ordenar con Bubble Sort”. El algoritmo comparará los precios de productos vecinos y los intercambiará cuando estén en el orden incorrecto.",
+    starting: "Comenzando Bubble Sort: se compararán productos vecinos según sus precios.",
+    explanation: "Bubble Sort recorre una lista y compara elementos que están uno junto al otro. Si dos elementos están en el orden incorrecto, intercambia sus posiciones. Repite el proceso hasta que toda la lista queda ordenada."
+  },
+  merge: {
+    name: "Merge Sort",
+    swapsLabel: "Movimientos",
+    passLabel: "Fusiones",
+    hint: "para ver las comparaciones y las fusiones de grupos.",
+    ready: "Presiona “Ordenar con Merge Sort”. El algoritmo divide la lista en mitades y luego las fusiona comparando precios, formando grupos cada vez más grandes ya ordenados.",
+    starting: "Comenzando Merge Sort: la lista se divide en mitades hasta tener grupos de un solo producto.",
+    explanation: "Merge Sort divide la lista por la mitad una y otra vez hasta que cada grupo tiene un solo producto. Después fusiona los grupos de dos en dos: compara el primer producto de cada uno y pasa primero el que corresponda según el precio. Es mucho más eficiente que Bubble Sort con listas grandes (O(n log n))."
+  }
+};
+
+let selectedAlgorithm = "bubble";
+
 let products = [];
 let originalProducts = [];
 
@@ -199,19 +223,19 @@ function renderProducts() {
     installments.textContent = "Precio de ejemplo · IVA incluido";
 
     info.appendChild(name);
-info.appendChild(price);
-info.appendChild(installments);
+    info.appendChild(price);
+    info.appendChild(installments);
 
-const addButton = document.createElement("button");
-addButton.className = "add-cart-button";
-addButton.type = "button";
-addButton.textContent = "🛒 Agregar al carrito";
-addButton.dataset.addToCart = product.id;
+    const addButton = document.createElement("button");
+    addButton.className = "add-cart-button";
+    addButton.type = "button";
+    addButton.textContent = "🛒 Agregar al carrito";
+    addButton.dataset.addToCart = product.id;
 
-info.appendChild(addButton);
+    info.appendChild(addButton);
 
-card.appendChild(visual);
-card.appendChild(info);
+    card.appendChild(visual);
+    card.appendChild(info);
 
     grid.appendChild(card);
   });
@@ -226,6 +250,19 @@ function updateMetrics() {
 function setStatus(status, description) {
   $("algorithmStatus").textContent = status;
   $("stepDescription").textContent = description;
+}
+
+/* Actualiza botón, título, métricas y explicación según el método elegido */
+function applyAlgorithmUI() {
+  const algo = algorithms[selectedAlgorithm];
+
+  $("sortButton").textContent = `▶ Ordenar con ${algo.name}`;
+  $("algorithmTitle").textContent = `Visualización de ${algo.name}`;
+  $("swapsLabel").textContent = algo.swapsLabel;
+  $("passLabel").textContent = algo.passLabel;
+  $("catalogHint").textContent = `Selecciona “Ordenar con ${algo.name}” ${algo.hint}`;
+  $("explanationTitle").textContent = `¿Cómo funciona ${algo.name}?`;
+  $("explanationText").textContent = algo.explanation;
 }
 
 function delayTime() {
@@ -250,28 +287,11 @@ async function waitIfPaused() {
   }
 }
 
-async function bubbleSort() {
-  if (isSorting || products.length === 0) return;
+/* ------------------------------------------------------------------ */
+/* BUBBLE SORT                                                         */
+/* ------------------------------------------------------------------ */
 
-  isSorting = true;
-  isPaused = false;
-  stopRequested = false;
-
-  comparisons = 0;
-  swaps = 0;
-  currentPass = 0;
-  sortedIds = new Set();
-  currentPair = [];
-
-  $("sortButton").disabled = true;
-  $("resetButton").disabled = true;
-  $("pauseButton").disabled = false;
-  $("pauseButton").textContent = "Pausar";
-
-  updateMetrics();
-
-  const direction = $("orderSelect").value;
-
+async function bubbleSort(direction) {
   const shouldSwap = (a, b) =>
     direction === "asc"
       ? a.price > b.price
@@ -279,13 +299,6 @@ async function bubbleSort() {
 
   let n = products.length;
   let finished = false;
-
-  setStatus(
-    "En ejecución",
-    "Comenzando Bubble Sort: se compararán productos vecinos según sus precios."
-  );
-
-  await sleep(350);
 
   while (n > 1 && !finished && !stopRequested) {
     currentPass++;
@@ -360,6 +373,177 @@ async function bubbleSort() {
       renderProducts();
     }
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* MERGE SORT                                                          */
+/* ------------------------------------------------------------------ */
+
+async function mergeSort(direction) {
+  // Con precios iguales se toma el de la izquierda (así el método es estable)
+  const goesFirst = (a, b) =>
+    direction === "asc"
+      ? a.price <= b.price
+      : a.price >= b.price;
+
+  // Ordena products[start .. end-1]
+  async function sortRange(start, end) {
+    if (end - start < 2 || stopRequested) return;
+
+    const mid = Math.floor((start + end) / 2);
+
+    await sortRange(start, mid);
+    await sortRange(mid, end);
+
+    if (stopRequested) return;
+
+    await mergeRange(start, mid, end);
+  }
+
+  // Fusiona los grupos products[start..mid-1] y products[mid..end-1]
+  async function mergeRange(start, mid, end) {
+    currentPass++;
+
+    const leftGroup = products.slice(start, mid);
+    const rightGroup = products.slice(mid, end);
+    const merged = [];
+
+    let i = 0;
+    let k = 0;
+
+    setStatus(
+      "Fusionando",
+      `Fusión ${currentPass}: se combinan los productos de las posiciones ${start + 1}–${mid} con los de las posiciones ${mid + 1}–${end}.`
+    );
+
+    updateMetrics();
+    await sleep(Math.max(140, delayTime() / 2));
+
+    while (i < leftGroup.length && k < rightGroup.length) {
+      await waitIfPaused();
+
+      if (stopRequested) return;
+
+      const a = leftGroup[i];
+      const b = rightGroup[k];
+
+      currentPair = [a.id, b.id];
+      comparisons++;
+
+      setStatus(
+        "Comparando",
+        `Fusión ${currentPass}: ${formatPrice(a.price)} (${a.name}) se compara con ${formatPrice(b.price)} (${b.name}).`
+      );
+
+      updateMetrics();
+      renderProducts();
+
+      await sleep(delayTime());
+      await waitIfPaused();
+
+      if (stopRequested) return;
+
+      if (goesFirst(a, b)) {
+        merged.push(a);
+        i++;
+
+        setStatus(
+          "Seleccionando",
+          `${formatPrice(a.price)} ${direction === "asc" ? "es menor o igual que" : "es mayor o igual que"} ${formatPrice(b.price)}, así que pasa primero al grupo fusionado.`
+        );
+      } else {
+        merged.push(b);
+        k++;
+
+        setStatus(
+          "Seleccionando",
+          `${formatPrice(b.price)} ${direction === "asc" ? "es menor que" : "es mayor que"} ${formatPrice(a.price)}, así que pasa primero al grupo fusionado.`
+        );
+      }
+
+      await sleep(Math.max(140, delayTime() / 2));
+    }
+
+    // Lo que sobre de un grupo ya está ordenado, se agrega tal cual
+    while (i < leftGroup.length) merged.push(leftGroup[i++]);
+    while (k < rightGroup.length) merged.push(rightGroup[k++]);
+
+    if (stopRequested) return;
+
+    // Se escribe el grupo fusionado de regreso en la lista
+    for (let t = 0; t < merged.length; t++) {
+      products[start + t] = merged[t];
+    }
+
+    swaps += merged.length;
+    currentPair = [];
+
+    updateMetrics();
+    renderProducts();
+
+    const mergedIds = new Set(merged.map(product => product.id));
+
+    grid.querySelectorAll("[data-product-id]").forEach(card => {
+      if (mergedIds.has(Number(card.dataset.productId))) {
+        card.classList.add("swapping");
+      }
+    });
+
+    setStatus(
+      "Grupo fusionado",
+      `Los productos de las posiciones ${start + 1}–${end} quedaron ordenados entre sí.`
+    );
+
+    await sleep(Math.max(180, delayTime() / 2));
+  }
+
+  setStatus(
+    "Dividiendo",
+    "La lista se divide en mitades hasta que cada grupo tiene un solo producto. Después se fusionan de dos en dos."
+  );
+
+  await sleep(Math.max(400, delayTime()));
+
+  await sortRange(0, products.length);
+}
+
+/* ------------------------------------------------------------------ */
+/* CONTROL GENERAL DEL ORDENAMIENTO                                    */
+/* ------------------------------------------------------------------ */
+
+async function startSort() {
+  if (isSorting || products.length === 0) return;
+
+  isSorting = true;
+  isPaused = false;
+  stopRequested = false;
+
+  comparisons = 0;
+  swaps = 0;
+  currentPass = 0;
+  sortedIds = new Set();
+  currentPair = [];
+
+  $("sortButton").disabled = true;
+  $("resetButton").disabled = true;
+  $("algorithmSelect").disabled = true;
+  $("pauseButton").disabled = false;
+  $("pauseButton").textContent = "Pausar";
+
+  updateMetrics();
+
+  const direction = $("orderSelect").value;
+  const algo = algorithms[selectedAlgorithm];
+
+  setStatus("En ejecución", algo.starting);
+
+  await sleep(350);
+
+  if (selectedAlgorithm === "merge") {
+    await mergeSort(direction);
+  } else {
+    await bubbleSort(direction);
+  }
 
   if (!stopRequested) {
     products.forEach(product => sortedIds.add(product.id));
@@ -367,9 +551,14 @@ async function bubbleSort() {
 
     renderProducts();
 
+    const order = direction === "asc" ? "de menor a mayor" : "de mayor a menor";
+    const details = selectedAlgorithm === "merge"
+      ? `Se realizaron ${comparisons} comparaciones, ${swaps} movimientos y ${currentPass} fusiones.`
+      : `Se realizaron ${comparisons} comparaciones y ${swaps} intercambios.`;
+
     setStatus(
       "¡Ordenamiento terminado!",
-      `La lista quedó ordenada ${direction === "asc" ? "de menor a mayor" : "de mayor a menor"} precio. Se realizaron ${comparisons} comparaciones y ${swaps} intercambios.`
+      `La lista quedó ordenada ${order} precio con ${algo.name}. ${details}`
     );
 
   } else {
@@ -388,6 +577,7 @@ async function bubbleSort() {
 
   $("sortButton").disabled = false;
   $("resetButton").disabled = false;
+  $("algorithmSelect").disabled = false;
   $("pauseButton").disabled = true;
   $("pauseButton").textContent = "Pausar";
 }
@@ -408,17 +598,30 @@ function resetAll() {
 
   $("orderSelect").value = "asc";
 
+  applyAlgorithmUI();
   updateMetrics();
   renderProducts();
 
   setStatus(
     "Listo para comenzar",
-    "Presiona “Ordenar con Bubble Sort”. El algoritmo comparará los precios de productos vecinos y los intercambiará cuando estén en el orden incorrecto."
+    algorithms[selectedAlgorithm].ready
   );
 }
 
-$("sortButton").addEventListener("click", bubbleSort);
+$("sortButton").addEventListener("click", startSort);
 $("resetButton").addEventListener("click", resetAll);
+
+$("algorithmSelect").addEventListener("change", event => {
+  if (isSorting) {
+    event.target.value = selectedAlgorithm;
+    return;
+  }
+
+  selectedAlgorithm = event.target.value;
+
+  // Se restaura la lista original para que el nuevo método ordene desde cero
+  resetAll();
+});
 
 $("pauseButton").addEventListener("click", () => {
   if (!isSorting) return;
@@ -475,5 +678,6 @@ document
     renderProducts();
   });
 
+applyAlgorithmUI();
 updateMetrics();
 loadProducts();
