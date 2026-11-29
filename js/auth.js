@@ -49,3 +49,50 @@ function openAuthModal(mode) {
     registerForm.hidden = true;
     authSwitch.innerHTML = '¿No tienes cuenta? <button id="switchAuth" type="button">Regístrate</button>';
   }
+  
+  document.getElementById("switchAuth").addEventListener("click", () => {
+    openAuthModal(mode === "login" ? "register" : "login");
+  });
+}
+
+function closeModal() {
+  authModal.hidden = true;
+  authMessage.textContent = "";
+  loginForm.reset();
+  registerForm.reset();
+}
+
+function getErrorMessage(error) {
+  switch (error.code) {
+    case "auth/email-already-in-use":
+      return "Este correo ya tiene una cuenta registrada.";
+    case "auth/invalid-email":
+      return "El correo electrónico no es válido.";
+    case "auth/weak-password":
+      return "La contraseña debe tener al menos 6 caracteres.";
+    case "auth/invalid-credential":
+      return "Correo o contraseña incorrectos.";
+    case "auth/network-request-failed":
+      return "No se pudo conectar. Revisa tu conexión a internet.";
+    case "auth/too-many-requests":
+      return "Demasiados intentos. Inténtalo más tarde.";
+    default:
+      return "Ocurrió un error. Inténtalo nuevamente.";
+  }
+}
+
+loginButton.addEventListener("click", () => {
+  openAuthModal("login");
+});
+
+registerButton.addEventListener("click", () => {
+  openAuthModal("register");
+});
+
+closeAuthModal.addEventListener("click", closeModal);
+
+authModal.addEventListener("click", (event) => {
+  if (event.target === authModal) {
+    closeModal();
+  }
+});
