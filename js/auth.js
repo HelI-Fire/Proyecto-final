@@ -96,3 +96,62 @@ authModal.addEventListener("click", (event) => {
     closeModal();
   }
 });
+
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    closeModal();
+  } catch (error) {
+    showMessage(getErrorMessage(error), true);
+  }
+});
+
+registerForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const name = document.getElementById("registerName").value.trim();
+  const email = document.getElementById("registerEmail").value.trim();
+  const password = document.getElementById("registerPassword").value;
+
+  if (!name) {
+    showMessage("Escribe tu nombre completo.", true);
+    return;
+  }
+
+  try {
+    const credential = await createUserWithEmailAndPassword(auth, email, password);
+
+    await updateProfile(credential.user, {
+      displayName: name
+    });
+
+    closeModal();
+  } catch (error) {
+    showMessage(getErrorMessage(error), true);
+  }
+});
+
+logoutButton.addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+  } catch (error) {
+    alert("No se pudo cerrar la sesión. Inténtalo nuevamente.");
+  }
+});
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    authArea.hidden = true;
+    userArea.hidden = false;
+    userName.textContent = user.displayName || user.email;
+  } else {
+    authArea.hidden = false;
+    userArea.hidden = true;
+    userName.textContent = "Usuario";
+  }
+});
