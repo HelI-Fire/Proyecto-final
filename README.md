@@ -51,6 +51,7 @@ Deployment:
 El proyecto está alojado y disponible en línea a través de GitHub Pages, permitiendo su acceso directo mediante un navegador web.
 
 Organizacion del equipo:
+
 Castañeda Carrillo Isaac - Encargado de la implementacion del algoritmo Bubble Sort y la animacion de comparaciones e intercambios.
 
 González López Aldo Lissandro - Encargado de la estructura HTML de la tienda y la organizacion del catalogo.
