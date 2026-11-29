@@ -21,10 +21,6 @@ Algoritmos implementados:
 1. Bubble sort (el que se anima en la tienda)
 2. Insertion sort
 3. Merge sort
-4. Quick sort
-5. Array.sort nativo de JavaScript (solo como referencia)
-
-Los algoritmos 2 al 5 se miden en el banco de pruebas, no en la pagina de la tienda.
 
 Tecnologias utilizadas:
 1. HTML, CSS y JavaScript
