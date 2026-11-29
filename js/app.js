@@ -1,4 +1,3 @@
-
 import { db } from "./firebase.js";
 import {
   collection,
@@ -30,6 +29,15 @@ const algorithms = {
     ready: "Presiona “Ordenar con Bubble Sort”. El algoritmo comparará los precios de productos vecinos y los intercambiará cuando estén en el orden incorrecto.",
     starting: "Comenzando Bubble Sort: se compararán productos vecinos según sus precios.",
     explanation: "Bubble Sort recorre una lista y compara elementos que están uno junto al otro. Si dos elementos están en el orden incorrecto, intercambia sus posiciones. Repite el proceso hasta que toda la lista queda ordenada."
+  },
+  insertion: {
+    name: "Insertion Sort",
+    swapsLabel: "Desplazamientos",
+    passLabel: "Pasada",
+    hint: "para ver las comparaciones e inserciones.",
+    ready: "Presiona “Ordenar con Insertion Sort”. El algoritmo tomará cada producto y lo insertará en su posición correcta dentro de la parte ya ordenada.",
+    starting: "Comenzando Insertion Sort: se insertará cada producto en su posición correcta respecto a los anteriores.",
+    explanation: "Insertion Sort construye la lista ordenada elemento por elemento. Toma cada producto y lo compara hacia atrás con los anteriores, desplazándolos hasta encontrar el lugar exacto donde debe insertarse según su precio."
   },
   merge: {
     name: "Merge Sort",
@@ -375,6 +383,99 @@ async function bubbleSort(direction) {
   }
 }
 
+/* Metodo Insertion Sort */
+async function insertionSort(direction) {
+  const shouldShift = (a, b) =>
+    direction === "asc"
+      ? a.price > b.price
+      : a.price < b.price;
+
+  if (products.length > 0 && !stopRequested) {
+    sortedIds.add(products[0].id);
+    renderProducts();
+  }
+
+  for (let i = 1; i < products.length && !stopRequested; i++) {
+    await waitIfPaused();
+    if (stopRequested) break;
+
+    currentPass++;
+    const key = products[i];
+    let j = i - 1;
+
+    setStatus(
+      "Seleccionando",
+      `Pasada ${currentPass}: se toma ${key.name} (${formatPrice(key.price)}) para insertarlo en su posición correcta.`
+    );
+
+    currentPair = [key.id];
+    updateMetrics();
+    renderProducts();
+
+    await sleep(Math.max(140, delayTime() / 2));
+
+    while (j >= 0 && !stopRequested) {
+      await waitIfPaused();
+      if (stopRequested) break;
+
+      const current = products[j];
+      currentPair = [current.id, key.id];
+      comparisons++;
+
+      setStatus(
+        "Comparando",
+        `Pasada ${currentPass}: ${formatPrice(key.price)} (${key.name}) se compara con ${formatPrice(current.price)} (${current.name}).`
+      );
+
+      updateMetrics();
+      renderProducts();
+
+      await sleep(delayTime());
+      await waitIfPaused();
+      if (stopRequested) break;
+
+      if (shouldShift(current, key)) {
+        setStatus(
+          "Desplazando",
+          `${formatPrice(current.price)} es ${direction === "asc" ? "mayor" : "menor"} que ${formatPrice(key.price)}. Se desplaza a la derecha.`
+        );
+
+        const currentCard = grid.querySelector(`[data-product-id="${current.id}"]`);
+        const keyCard = grid.querySelector(`[data-product-id="${key.id}"]`);
+
+        if (currentCard) currentCard.classList.add("swapping");
+        if (keyCard) keyCard.classList.add("swapping");
+
+        await sleep(Math.max(180, delayTime() / 2));
+
+        products[j + 1] = current;
+        products[j] = key;
+        swaps++;
+        j--;
+
+        updateMetrics();
+        renderProducts();
+      } else {
+        setStatus(
+          "Posición encontrada",
+          `${formatPrice(key.price)} queda después de ${formatPrice(current.price)}.`
+        );
+
+        await sleep(Math.max(140, delayTime() / 2));
+        break;
+      }
+    }
+
+    if (!stopRequested) {
+      for (let k = 0; k <= i; k++) {
+        sortedIds.add(products[k].id);
+      }
+      currentPair = [];
+      renderProducts();
+    }
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* MERGE SORT                                                          */
 /* ------------------------------------------------------------------ */
@@ -541,6 +642,8 @@ async function startSort() {
 
   if (selectedAlgorithm === "merge") {
     await mergeSort(direction);
+  } else if (selectedAlgorithm === "insertion") {
+    await insertionSort(direction);
   } else {
     await bubbleSort(direction);
   }
@@ -554,7 +657,9 @@ async function startSort() {
     const order = direction === "asc" ? "de menor a mayor" : "de mayor a menor";
     const details = selectedAlgorithm === "merge"
       ? `Se realizaron ${comparisons} comparaciones, ${swaps} movimientos y ${currentPass} fusiones.`
-      : `Se realizaron ${comparisons} comparaciones y ${swaps} intercambios.`;
+      : selectedAlgorithm === "insertion"
+        ? `Se realizaron ${comparisons} comparaciones y ${swaps} desplazamientos.`
+        : `Se realizaron ${comparisons} comparaciones y ${swaps} intercambios.`;
 
     setStatus(
       "¡Ordenamiento terminado!",
