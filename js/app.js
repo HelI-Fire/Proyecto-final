@@ -3,7 +3,7 @@ import {
   collection,
   getDocs
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { setComparisonData } from "./compare.js";
+import { openComparison, updateComparison, closeComparison } from "./compare.js";
 
 const productDesigns = {
   1: { emoji: "🎧", bg: "#e8edff" },
@@ -148,7 +148,6 @@ async function loadProducts() {
     products.sort((a, b) => a.id - b.id);
 
     originalProducts = products.map(product => ({ ...product }));
-    setComparisonData(originalProducts);
 
     renderProducts();
     updateMetrics();
@@ -292,6 +291,8 @@ function updateMetrics() {
   $("comparisons").textContent = comparisons;
   $("swaps").textContent = swaps;
   $("passNumber").textContent = currentPass;
+
+  updateComparison(selectedAlgorithm, comparisons, swaps);
 }
 
 function setStatus(status, description) {
@@ -657,6 +658,12 @@ async function startSort() {
   const direction = $("orderSelect").value;
   const algo = algorithms[selectedAlgorithm];
 
+  openComparison(
+    products.map(product => product.price),
+    direction === "asc",
+    selectedAlgorithm
+  );
+
   setStatus("En ejecución", algo.starting);
 
   await sleep(350);
@@ -724,6 +731,7 @@ function resetAll() {
 
   $("orderSelect").value = "asc";
 
+  closeComparison();
   applyAlgorithmUI();
   updateMetrics();
   renderProducts();

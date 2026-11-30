@@ -1,19 +1,22 @@
+// Panel lateral de comparación: aparece al presionar el botón de ordenar.
+// Calcula de antemano cuánto trabajo haría cada método con los datos actuales
+// y va llenando en vivo la barra del método que se está ejecutando.
+
 const ALGORITHMS = [
-  { key: "bubble",    name: "Bubble Sort",    color: "var(--orange)" },
-  { key: "insertion", name: "Insertion Sort", color: "var(--blue)" },
-  { key: "merge",     name: "Merge Sort",     color: "var(--green)" }
+  { key: "bubble",    name: "Bubble" },
+  { key: "insertion", name: "Insertion" },
+  { key: "merge",     name: "Merge" }
 ];
 
-const METRICS = {
-  comparisons: { word: "comparaciones" },
-  moves:       { word: "movimientos" }
-};
+const METRICS = [
+  { key: "comparisons", container: "barsComparisons" },
+  { key: "moves",       container: "barsMoves" }
+];
 
 const $ = (id) => document.getElementById(id);
 
-let data = [];
-let metric = "comparisons";
-let scenario = "current";
+let totals = null;
+let selectedKey = null;
 
 function countBubble(prices, asc) {
   const a = [...prices];
@@ -89,114 +92,108 @@ function countMerge(prices, asc) {
 
 const counters = { bubble: countBubble, insertion: countInsertion, merge: countMerge };
 
-function scenarioPrices(asc) {
-  const prices = data.map(product => product.price);
-  if (scenario === "current") return prices;
+function buildBars() {
+  METRICS.forEach(metric => {
+    const box = $(metric.container);
+    box.innerHTML = "";
 
-  const sorted = [...prices].sort((x, y) => (asc ? x - y : y - x));
-  return scenario === "sorted" ? sorted : sorted.reverse();
+    ALGORITHMS.forEach(algo => {
+      const col = document.createElement("div");
+      col.className = "cp-col";
+      col.dataset.algo = algo.key;
+
+      const value = document.createElement("span");
+      value.className = "cp-val";
+      value.textContent = "0";
+
+      const plot = document.createElement("div");
+      plot.className = "cp-plot";
+
+      const bar = document.createElement("div");
+      bar.className = "cp-bar";
+
+      const fill = document.createElement("i");
+      fill.className = "cp-fill";
+
+      const name = document.createElement("span");
+      name.className = "cp-name";
+      name.textContent = algo.name;
+
+      bar.appendChild(fill);
+      plot.appendChild(bar);
+      col.append(value, plot, name);
+      box.appendChild(col);
+    });
+  });
 }
 
-function buildRows() {
-  const box = $("compareBars");
-  box.innerHTML = "";
+function column(metricKey, algoKey) {
+  const metric = METRICS.find(m => m.key === metricKey);
+  return $(metric.container).querySelector(`[data-algo="${algoKey}"]`);
+}
 
+export function openComparison(prices, asc, selected) {
+  const panel = $("comparePanel");
+  if (!panel) return;
+
+  totals = {};
   ALGORITHMS.forEach(algo => {
-    const row = document.createElement("div");
-    row.className = "compare-row";
-    row.dataset.algo = algo.key;
-
-    const name = document.createElement("span");
-    name.className = "compare-name";
-    name.textContent = algo.name;
-
-    const track = document.createElement("div");
-    track.className = "compare-track";
-
-    const bar = document.createElement("div");
-    bar.className = "compare-bar";
-    bar.style.background = algo.color;
-    track.appendChild(bar);
-
-    const value = document.createElement("strong");
-    value.className = "compare-value";
-    value.textContent = "0";
-
-    row.append(name, track, value);
-    box.appendChild(row);
+    totals[algo.key] = counters[algo.key](prices, asc);
   });
-}
+  selectedKey = selected;
 
-function renderComparison() {
-  if (!$("compareBars")) return;
-
-  const asc = $("orderSelect").value === "asc";
-  const prices = scenarioPrices(asc);
-  const selected = $("algorithmSelect").value;
-
-  const results = ALGORITHMS.map(algo => ({
-    ...algo,
-    value: counters[algo.key](prices, asc)[metric]
-  }));
-
-  const max = Math.max(...results.map(r => r.value), 1);
-
-  results.forEach(result => {
-    const row = $("compareBars").querySelector(`[data-algo="${result.key}"]`);
-    row.classList.toggle("is-selected", result.key === selected);
-    row.querySelector(".compare-bar").style.width =
-      `${Math.max((result.value / max) * 100, result.value > 0 ? 2 : 0)}%`;
-    row.querySelector(".compare-value").textContent =
-      result.value.toLocaleString("es-MX");
-  });
+  buildBars();
 
   $("compareCount").textContent =
     `n = ${prices.length} ${prices.length === 1 ? "producto" : "productos"}`;
 
-  const word = METRICS[metric].word;
-  const best = results.reduce((a, b) => (b.value < a.value ? b : a));
-  const worst = results.reduce((a, b) => (b.value > a.value ? b : a));
+  panel.hidden = false;
+  $("catalogBody").classList.add("has-panel");
+  panel.offsetHeight; // fuerza el reflow para que las barras se animen al crecer
 
-  $("compareInsight").textContent = best.value === worst.value
-    ? `Con estos datos los tres métodos necesitan lo mismo (${best.value.toLocaleString("es-MX")} ${word}).`
-    : `${best.name} es el que menos ${word} necesita (${best.value.toLocaleString("es-MX")}); ${worst.name} es el que más (${worst.value.toLocaleString("es-MX")}).`;
-}
+  METRICS.forEach(metric => {
+    const max = Math.max(...ALGORITHMS.map(a => totals[a.key][metric.key]), 1);
 
-export function setComparisonData(products) {
-  data = products.map(product => ({ id: product.id, price: product.price }));
-  renderComparison();
-}
+    ALGORITHMS.forEach(algo => {
+      const col = column(metric.key, algo.key);
+      const value = totals[algo.key][metric.key];
+      const live = algo.key === selected;
 
-function init() {
-  const toggle = $("compareToggle");
-  if (!toggle) return;
-
-  buildRows();
-
-  toggle.addEventListener("click", () => {
-    const open = toggle.getAttribute("aria-expanded") === "true";
-    toggle.setAttribute("aria-expanded", String(!open));
-    toggle.textContent = open ? "📊 Ver comparación" : "Ocultar comparación";
-    $("compareBody").hidden = open;
-    if (!open) renderComparison();
-  });
-
-  document.querySelectorAll("[data-metric]").forEach(button => {
-    button.addEventListener("click", () => {
-      metric = button.dataset.metric;
-      document.querySelectorAll("[data-metric]").forEach(b =>
-        b.classList.toggle("active", b === button));
-      renderComparison();
+      col.classList.toggle("is-live", live);
+      col.querySelector(".cp-val").textContent =
+        live ? "0" : value.toLocaleString("es-MX");
+      col.querySelector(".cp-bar").style.height =
+        value > 0 ? `${Math.max((value / max) * 100, 4)}%` : "0%";
     });
   });
-
-  $("compareScenario").addEventListener("change", event => {
-    scenario = event.target.value;
-    renderComparison();
-  });
-
-  $("orderSelect").addEventListener("change", renderComparison);
-  $("algorithmSelect").addEventListener("change", renderComparison);
 }
 
-init();
+export function updateComparison(key, comparisons, moves) {
+  const panel = $("comparePanel");
+  if (!totals || !panel || panel.hidden || key !== selectedKey) return;
+
+  const current = { comparisons, moves };
+
+  METRICS.forEach(metric => {
+    const col = column(metric.key, key);
+    const total = totals[key][metric.key];
+    const value = current[metric.key];
+    const percent = total > 0 ? Math.min((value / total) * 100, 100) : 0;
+
+    col.querySelector(".cp-fill").style.height = `${percent}%`;
+    col.querySelector(".cp-val").textContent = value.toLocaleString("es-MX");
+  });
+}
+
+export function closeComparison() {
+  const panel = $("comparePanel");
+  if (!panel) return;
+
+  panel.hidden = true;
+  $("catalogBody").classList.remove("has-panel");
+  totals = null;
+  selectedKey = null;
+}
+
+const closeButton = $("compareClose");
+if (closeButton) closeButton.addEventListener("click", closeComparison);
