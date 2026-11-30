@@ -20,6 +20,21 @@ const productDesigns = {
   12: { emoji: "🎮", bg: "#f0eaff" }
 };
 
+const originalProductImages = {
+  1: "audifonos",
+  2: "mochila",
+  3: "smartwatch",
+  4: "teclado",
+  5: "bocina",
+  6: "cafetera",
+  7: "mouse",
+  8: "tablet",
+  9: "lampara",
+  10: "monitor",
+  11: "termo",
+  12: "control"
+};
+
 const algorithms = {
   bubble: {
     name: "Bubble Sort",
@@ -123,9 +138,10 @@ async function loadProducts() {
           name,
           category,
           price,
+          image: `img/productos/${originalProductImages[id] || `producto-${id}`}`,
           emoji: design.emoji,
           bg: design.bg
-        };
+      };
       })
       .filter(product => product !== null);
 
@@ -195,20 +211,42 @@ function renderProducts() {
     }
 
     const visual = document.createElement("div");
-    visual.className = "product-visual";
-    visual.style.setProperty("--product-bg", product.bg);
+visual.className = "product-visual";
+visual.style.setProperty("--product-bg", product.bg);
 
-    const category = document.createElement("span");
-    category.className = "product-category";
-    category.textContent = product.category;
+const category = document.createElement("span");
+category.className = "product-category";
+category.textContent = product.category;
 
-    const emoji = document.createElement("span");
-    emoji.className = "product-emoji";
-    emoji.setAttribute("aria-hidden", "true");
-    emoji.textContent = product.emoji;
+const emoji = document.createElement("span");
+emoji.className = "product-emoji";
+emoji.setAttribute("aria-hidden", "true");
+emoji.textContent = product.emoji;
 
-    visual.appendChild(category);
+visual.appendChild(category);
+
+const image = document.createElement("img");
+image.className = "product-photo";
+image.alt = product.name;
+image.loading = "lazy";
+
+const extensions = ["jpg", "jpeg", "png"];
+let extensionIndex = 0;
+
+image.onerror = () => {
+  extensionIndex++;
+
+  if (extensionIndex < extensions.length) {
+    image.src = `${product.image}.${extensions[extensionIndex]}`;
+  } else {
+    image.remove();
     visual.appendChild(emoji);
+  }
+};
+
+image.src = `${product.image}.${extensions[extensionIndex]}`;
+visual.appendChild(image);
+
 
     if (sortedIds.has(product.id)) {
       const position = document.createElement("span");
