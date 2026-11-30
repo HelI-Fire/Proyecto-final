@@ -21,6 +21,11 @@
       <button id="searchButton" type="button">Buscar</button>
     </div>
 
+    <!-- NUEVO: contenedor que agrupa los botones del encabezado -->
+    <div class="header-actions">
+    <!-- NUEVO: botón "Acerca de nosotros" -->
+    <a class="auth-button about-link" href="#acerca-de">Acerca de nosotros</a>
+
     <div class="auth-area" id="authArea">
       <button id="loginButton" class="auth-button" type="button">Iniciar sesión</button>
       <button id="registerButton" class="auth-button auth-button-primary" type="button">Crear cuenta</button>
@@ -42,6 +47,7 @@
     Cerrar sesión
   </button>
 </div>
+    </div><!-- NUEVO: cierre de header-actions -->
 
 <div class="cart-modal" id="historyModal" hidden>
   <div class="cart-content">
@@ -245,6 +251,98 @@
       <div>
         <h2 id="explanationTitle">¿Cómo funciona Bubble Sort?</h2>
         <p id="explanationText">Bubble Sort recorre una lista y compara elementos que están uno junto al otro. Si dos elementos están en el orden incorrecto, intercambia sus posiciones. Repite el proceso hasta que toda la lista queda ordenada.</p>
+      </div>
+    </section>
+
+    <!-- NUEVO: sección "Acerca de nosotros" -->
+    <section class="about" id="acerca-de" aria-labelledby="aboutTitle">
+      <p class="eyebrow">ACERCA DE NOSOTROS</p>
+      <h2 id="aboutTitle">Integrantes y profesor</h2>
+      <p class="muted">Análisis de Algoritmos 26B · Sección D01 L-Mi</p>
+
+      <h3 class="about-subtitle">Integrantes</h3>
+      <div class="team-grid">
+        <article class="team-card">
+          <div class="team-avatar" aria-hidden="true">🏗️</div>
+          <h4>González López Aldo Lissandro</h4>
+          <span class="team-code">219884023</span>
+          <span class="team-career">ICOM · 6to semestre</span>
+        </article>
+
+        <article class="team-card">
+          <div class="team-avatar" aria-hidden="true">🎨</div>
+          <h4>Daza Esparza Logan Ronet</h4>
+          <span class="team-code">221500321</span>
+          <span class="team-career">ICOM · 5to semestre</span>
+        </article>
+
+        <article class="team-card">
+          <div class="team-avatar" aria-hidden="true">🧠</div>
+          <h4>Castañeda Carrillo Isaac</h4>
+          <!-- Agrega aquí el código de Isaac: <span class="team-code">CÓDIGO</span> -->
+          <span class="team-career">ICOM · 6to semestre</span>
+        </article>
+
+        <article class="team-card">
+          <div class="team-avatar" aria-hidden="true">⚡</div>
+          <h4>Santana Rodríguez Ángel Ulises</h4>
+          <span class="team-code">221762601</span>
+          <span class="team-career">ICOM · 6to semestre</span>
+        </article>
+      </div>
+
+      <h3 class="about-subtitle">Profesor</h3>
+      <div class="team-grid team-grid-single">
+        <article class="team-card">
+          <div class="team-avatar" aria-hidden="true">🎓</div>
+          <h4>López Arce Delgado Jorge Ernesto</h4>
+          <span class="team-code">Análisis de Algoritmos 26B</span>
+          <span class="team-career">Sección: D01 L-Mi</span>
+        </article>
+      </div>
+
+      <hr class="about-divider">
+
+      <h3 class="about-subtitle">Repositorio y evidencias</h3>
+      <a class="repo-link" href="https://github.com/HelI-Fire/Proyecto-final" target="_blank" rel="noopener">
+        🔗 github.com/HelI-Fire/Proyecto-final
+      </a>
+
+      <div class="evidence-grid">
+        <figure class="evidence-item">
+          <a href="img/evidencia-1-backlog.png" target="_blank" rel="noopener">
+            <img src="img/evidencia-1-backlog.png" alt="Tablero Backlog del proyecto en GitHub Projects" loading="lazy">
+          </a>
+          <figcaption>Tablero del proyecto en GitHub (Backlog)</figcaption>
+        </figure>
+
+        <figure class="evidence-item">
+          <a href="img/evidencia-2-ramas.png" target="_blank" rel="noopener">
+            <img src="img/evidencia-2-ramas.png" alt="Lista de ramas y pull requests del repositorio" loading="lazy">
+          </a>
+          <figcaption>Ramas y pull requests del repositorio</figcaption>
+        </figure>
+
+        <figure class="evidence-item">
+          <a href="img/evidencia-3-inicio.png" target="_blank" rel="noopener">
+            <img src="img/evidencia-3-inicio.png" alt="Página de inicio de PRICES con el selector de método" loading="lazy">
+          </a>
+          <figcaption>Página de inicio con el selector de método</figcaption>
+        </figure>
+
+        <figure class="evidence-item">
+          <a href="img/evidencia-4-catalogo.png" target="_blank" rel="noopener">
+            <img src="img/evidencia-4-catalogo.png" alt="Catálogo de productos de PRICES" loading="lazy">
+          </a>
+          <figcaption>Catálogo de productos</figcaption>
+        </figure>
+
+        <figure class="evidence-item">
+          <a href="img/evidencia-5-merge-sort.png" target="_blank" rel="noopener">
+            <img src="img/evidencia-5-merge-sort.png" alt="Visualización de Merge Sort en ejecución" loading="lazy">
+          </a>
+          <figcaption>Visualización de Merge Sort en ejecución</figcaption>
+        </figure>
       </div>
     </section>
   </main>
