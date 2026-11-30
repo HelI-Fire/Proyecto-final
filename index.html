@@ -208,39 +208,37 @@
         </div>
       </div>
 
-      <div id="productGrid" class="product-grid" aria-live="polite"></div>
-      <p id="emptyMessage" class="empty-message" hidden>No se encontraron productos.</p>
-    </section>
-
-    <section class="compare-section" id="comparacion">
-      <div class="compare-header">
-        <div>
-          <p class="eyebrow">COMPARACIÓN</p>
-          <h2>Comparación de métodos</h2>
+      <div class="catalog-body" id="catalogBody">
+        <div class="catalog-main">
+          <div id="productGrid" class="product-grid" aria-live="polite"></div>
+          <p id="emptyMessage" class="empty-message" hidden>No se encontraron productos.</p>
         </div>
-        <button id="compareToggle" class="secondary-button" type="button" aria-expanded="false" aria-controls="compareBody">📊 Ver comparación</button>
-      </div>
 
-      <div id="compareBody" class="compare-body" hidden>
-        <div class="compare-controls">
-          <div class="compare-pills" role="group" aria-label="Métrica">
-            <button type="button" class="active" data-metric="comparisons">Comparaciones</button>
-            <button type="button" data-metric="moves">Movimientos</button>
+        <aside class="compare-panel" id="comparePanel" aria-label="Comparación de métodos de ordenamiento" hidden>
+          <div class="cp-header">
+            <div>
+              <p class="eyebrow">COMPARACIÓN</p>
+              <span class="cp-count" id="compareCount">n = 0</span>
+            </div>
+            <button id="compareClose" class="cp-close" type="button" aria-label="Cerrar comparación">×</button>
           </div>
-          <select id="compareScenario" aria-label="Datos a comparar">
-            <option value="current">Catálogo actual</option>
-            <option value="sorted">Ya ordenado (mejor caso)</option>
-            <option value="reversed">Orden inverso (peor caso)</option>
-          </select>
-          <span id="compareCount" class="compare-count"></span>
-        </div>
 
-        <div id="compareBars" class="compare-bars" aria-live="polite"></div>
+          <div class="cp-charts">
+            <div class="cp-chart">
+              <h3>Comparaciones</h3>
+              <div class="cp-bars" id="barsComparisons"></div>
+            </div>
+            <div class="cp-chart">
+              <h3>Movimientos</h3>
+              <div class="cp-bars" id="barsMoves"></div>
+            </div>
+          </div>
 
-        <p id="compareInsight" class="compare-insight"></p>
-        <p class="compare-note">Movimientos = intercambios (Bubble), desplazamientos (Insertion) y escrituras (Merge). Se calculan con la misma lógica de la animación.</p>
+          <p class="cp-note">Movimientos: intercambios (Bubble), desplazamientos (Insertion) y escrituras (Merge).</p>
+        </aside>
       </div>
     </section>
+
 
     <section class="explanation">
       <div class="explanation-icon">💡</div>
